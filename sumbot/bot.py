@@ -7,7 +7,13 @@ from dataclasses import dataclass, field
 
 from telegram import Message, Update
 from telegram.constants import ChatAction, ChatType
-from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    ContextTypes,
+    MessageHandler,
+    filters,
+)
 
 from .config import Settings
 from .convert import TranscodeError, needs_transcode, transcode_to_mp3
@@ -250,13 +256,14 @@ async def _flush(context: ContextTypes.DEFAULT_TYPE, chat_id: int) -> None:
 
 
 async def _upsert_status(message: Message, batch: PendingBatch, text: str) -> int:
-    if batch.status_message_id:
-        edited = await message.get_bot().edit_message_text(
+    status_message_id = batch.status_message_id
+    if status_message_id:
+        await message.get_bot().edit_message_text(
             chat_id=message.chat_id,
-            message_id=batch.status_message_id,
+            message_id=status_message_id,
             text=text,
         )
-        return edited.message_id
+        return status_message_id
     sent = await message.reply_text(text)
     return sent.message_id
 
